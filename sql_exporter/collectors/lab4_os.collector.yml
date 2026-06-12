@@ -1,0 +1,54 @@
+collector_name: lab4_os
+
+metrics:
+  - metric_name: lab4_os_info
+    type: gauge
+    help: "Last collected OS information."
+    key_labels:
+      - hostname
+      - os_pretty_name
+      - os_version_id
+      - architecture
+    static_value: 1
+    query: |
+      SELECT
+        a.hostname,
+        a.os_pretty_name,
+        a.os_version_id,
+        a.architecture
+      FROM assets a
+      JOIN os_scans s ON s.asset_id = a.id
+      ORDER BY s.scan_time DESC
+      LIMIT 1;
+
+  - metric_name: lab4_installed_packages_count
+    type: gauge
+    help: "Number of packages/components found by latest CdxGen scan."
+    key_labels:
+      - hostname
+    values:
+      - package_count
+    query: |
+      SELECT
+        a.hostname,
+        s.package_count
+      FROM os_scans s
+      JOIN assets a ON a.id = s.asset_id
+      ORDER BY s.scan_time DESC
+      LIMIT 1;
+
+  - metric_name: lab4_cdxgen_last_scan_timestamp_seconds
+    type: gauge
+    help: "Unix timestamp of the latest CdxGen scan."
+    key_labels:
+      - hostname
+    values:
+      - last_scan_timestamp
+    query: |
+      SELECT
+        a.hostname,
+        EXTRACT(EPOCH FROM s.scan_time)::bigint AS last_scan_timestamp
+      FROM os_scans s
+      JOIN assets a ON a.id = s.asset_id
+      ORDER BY s.scan_time DESC
+      LIMIT 1;

@@ -1,0 +1,11 @@
+[Unit]
+Description=Lab4 CdxGen OS inventory scan
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/khvan/lab4-vuln-monitoring
+ExecStart=/home/khvan/lab4-vuln-monitoring/.venv/bin/python /home/khvan/lab4-vuln-monitoring/agent/cdxgen_scan.py
+User=root
+Group=root

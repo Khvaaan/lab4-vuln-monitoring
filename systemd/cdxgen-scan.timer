@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Lab4 CdxGen scan 5 minutes after previous scan finished
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+Unit=cdxgen-scan.service
+
+[Install]
+WantedBy=timers.target
