@@ -3,7 +3,7 @@ global:
 
 target:
   data_source_name: 'postgresql://khvan:vkhvan@postgres:5432/khvan_db?sslmode=disable'
-  collectors: [lab4_os]
+  collectors: [lab4_os, lab4_vulns]
 
 collector_files:
   - /etc/sql_exporter/collectors/*.collector.yml

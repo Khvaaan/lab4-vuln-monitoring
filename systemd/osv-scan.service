@@ -1,0 +1,11 @@
+[Unit]
+Description=Lab4 OSV vulnerability scan
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/khvan/lab4-vuln-monitoring
+ExecStart=/home/khvan/lab4-vuln-monitoring/.venv/bin/python /home/khvan/lab4-vuln-monitoring/agent/osv_scan.py
+User=khvan
+Group=khvan

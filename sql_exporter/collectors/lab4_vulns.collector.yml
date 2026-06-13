@@ -1,0 +1,88 @@
+collector_name: lab4_vulns
+
+metrics:
+  - metric_name: lab4_osv_last_scan_timestamp_seconds
+    type: gauge
+    help: "Unix timestamp of the latest OSV scan."
+    key_labels:
+      - hostname
+    values:
+      - last_scan_timestamp
+    query: |
+      SELECT
+        a.hostname,
+        EXTRACT(EPOCH FROM vs.scan_time)::bigint AS last_scan_timestamp
+      FROM vulnerability_scans vs
+      JOIN assets a ON a.id = vs.asset_id
+      ORDER BY vs.scan_time DESC
+      LIMIT 1;
+
+  - metric_name: lab4_vulnerabilities_total
+    type: gauge
+    help: "Total vulnerabilities found in the latest OSV scan."
+    key_labels:
+      - hostname
+    values:
+      - total_vulnerabilities
+    query: |
+      SELECT
+        a.hostname,
+        vs.total_vulnerabilities
+      FROM vulnerability_scans vs
+      JOIN assets a ON a.id = vs.asset_id
+      ORDER BY vs.scan_time DESC
+      LIMIT 1;
+
+  - metric_name: lab4_vulnerabilities_by_severity
+    type: gauge
+    help: "Vulnerabilities grouped by severity in the latest OSV scan."
+    key_labels:
+      - hostname
+      - severity
+    values:
+      - vulnerabilities_count
+    query: |
+      WITH latest AS (
+        SELECT vs.*, a.hostname
+        FROM vulnerability_scans vs
+        JOIN assets a ON a.id = vs.asset_id
+        ORDER BY vs.scan_time DESC
+        LIMIT 1
+      )
+      SELECT hostname, 'CRITICAL' AS severity, critical_count AS vulnerabilities_count FROM latest
+      UNION ALL
+      SELECT hostname, 'HIGH' AS severity, high_count AS vulnerabilities_count FROM latest
+      UNION ALL
+      SELECT hostname, 'MEDIUM' AS severity, medium_count AS vulnerabilities_count FROM latest
+      UNION ALL
+      SELECT hostname, 'LOW' AS severity, low_count AS vulnerabilities_count FROM latest
+      UNION ALL
+      SELECT hostname, 'UNKNOWN' AS severity, unknown_count AS vulnerabilities_count FROM latest;
+
+  - metric_name: lab4_actual_vulnerability_info
+    type: gauge
+    help: "Actual vulnerabilities found on the asset."
+    key_labels:
+      - vuln_id
+      - severity
+      - package_name
+      - package_version
+      - package_ecosystem
+    static_value: 1
+    query: |
+      WITH latest AS (
+        SELECT id
+        FROM vulnerability_scans
+        ORDER BY scan_time DESC
+        LIMIT 1
+      )
+      SELECT
+        v.vuln_id,
+        COALESCE(v.severity, 'UNKNOWN') AS severity,
+        pv.package_name,
+        COALESCE(pv.package_version, '') AS package_version,
+        COALESCE(pv.package_ecosystem, '') AS package_ecosystem
+      FROM package_vulnerabilities pv
+      JOIN vulnerabilities v ON v.id = pv.vulnerability_id
+      JOIN latest l ON l.id = pv.vulnerability_scan_id
+      ORDER BY v.severity, pv.package_name, v.vuln_id;

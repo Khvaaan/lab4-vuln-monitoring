@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Lab4 OSV scan 5 minutes after previous scan finished
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=5min
+Unit=osv-scan.service
+
+[Install]
+WantedBy=timers.target

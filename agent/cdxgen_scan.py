@@ -15,12 +15,14 @@ def generate_sbom() -> Path:
     RESULTS_DIR.mkdir(exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_path = RESULTS_DIR / f"fedora40-sbom-{timestamp}.json"
+    output_path = RESULTS_DIR / f"fedora40-sbom-{timestamp}.cdx.json"
 
     command = [
         "cdxgen",
         "-t",
         "os",
+        "--spec-version",
+        "1.6",
         "-o",
         str(output_path),
         "/",
